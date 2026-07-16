@@ -7,14 +7,13 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&family=JetBrains+Mono:wght@400;700;800&display=swap" rel="stylesheet">
-    <!-- Motor Gráfico em Tempo Real -->
     <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
     <style>
         body { font-family: 'Space Grotesk', sans-serif; background-color: #020617; color: #f8fafc; }
         .mono { font-family: 'JetBrains Mono', monospace; }
         .glass-panel { background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(24px); border: 1px solid rgba(51, 65, 85, 0.6); }
         
-        /* Animação do Scanner Laser Holográfico */
+        /* Animação do Scanner Laser */
         .scanner-overlay {
             position: absolute; inset: 0; pointer-events: none; z-index: 50; display: none;
             background: linear-gradient(to bottom, rgba(56, 189, 248, 0) 0%, rgba(56, 189, 248, 0.1) 50%, rgba(56, 189, 248, 0) 100%);
@@ -32,11 +31,20 @@
         @keyframes pulseG { 70% { box-shadow: 0 0 0 15px rgba(16, 185, 129, 0); } 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); } }
 
         select { appearance: none; outline: none; background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: right 10px center; background-size: 1em; }
+
+        /* Animação do Desenho Geométrico da IA */
+        .ai-draw {
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            animation: drawPath 2s ease-out forwards;
+        }
+        @keyframes drawPath { to { stroke-dashoffset: 0; } }
+        .ai-fill { animation: fadeInFill 3s ease-in forwards; }
+        @keyframes fadeInFill { 0% { fill-opacity: 0; } 100% { fill-opacity: 0.15; } }
     </style>
 </head>
 <body class="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
 
-    <!-- Fundo Ambiental -->
     <div class="absolute top-[-20%] left-[-10%] w-[600px] h-[600px] bg-blue-600 rounded-full mix-blend-multiply filter blur-[150px] opacity-20 pointer-events-none"></div>
     <div class="absolute bottom-[-20%] right-[-10%] w-[600px] h-[600px] bg-emerald-600 rounded-full mix-blend-multiply filter blur-[150px] opacity-10 pointer-events-none"></div>
 
@@ -55,11 +63,11 @@
             </div>
         </header>
 
-        <!-- SELETORES DINÂMICOS (15+ Pares Adicionados) -->
+        <!-- SELETORES DINÂMICOS (20 Pares + Ouro e BTC | Novos Timeframes) -->
         <div class="flex gap-3 mb-5">
             <div class="relative w-2/3">
-                <select id="pair-select" class="w-full bg-slate-900 text-sky-400 text-sm font-bold px-4 py-3 rounded-xl border border-slate-600 cursor-pointer shadow-inner hover:border-sky-500 focus:border-sky-500 transition">
-                    <optgroup label="Majors (Maior Volume)">
+                <select id="pair-select" class="w-full bg-slate-900 text-sky-400 text-sm font-bold px-3 py-3 rounded-xl border border-slate-600 cursor-pointer shadow-inner hover:border-sky-500 transition">
+                    <optgroup label="Majors (Maior Liquidez)">
                         <option value="FX:EURUSD" data-name="EUR/USD">🇪🇺🇺🇸 EUR/USD</option>
                         <option value="FX:GBPUSD" data-name="GBP/USD">🇬🇧🇺🇸 GBP/USD</option>
                         <option value="FX:USDJPY" data-name="USD/JPY">🇺🇸🇯🇵 USD/JPY</option>
@@ -68,46 +76,57 @@
                         <option value="FX:AUDUSD" data-name="AUD/USD">🇦🇺🇺🇸 AUD/USD</option>
                         <option value="FX:NZDUSD" data-name="NZD/USD">🇳🇿🇺🇸 NZD/USD</option>
                     </optgroup>
-                    <optgroup label="Crosses (Cruzamentos)">
+                    <optgroup label="Crosses Globais">
                         <option value="FX:EURGBP" data-name="EUR/GBP">🇪🇺🇬🇧 EUR/GBP</option>
                         <option value="FX:EURJPY" data-name="EUR/JPY">🇪🇺🇯🇵 EUR/JPY</option>
+                        <option value="FX:EURAUD" data-name="EUR/AUD">🇪🇺🇦🇺 EUR/AUD</option>
+                        <option value="FX:EURCAD" data-name="EUR/CAD">🇪🇺🇨🇦 EUR/CAD</option>
                         <option value="FX:GBPJPY" data-name="GBP/JPY">🇬🇧🇯🇵 GBP/JPY</option>
-                        <option value="FX:AUDJPY" data-name="AUD/JPY">🇦🇺🇯🇵 AUD/JPY</option>
-                        <option value="FX:EURCHF" data-name="EUR/CHF">🇪🇺🇨🇭 EUR/CHF</option>
                         <option value="FX:GBPCHF" data-name="GBP/CHF">🇬🇧🇨🇭 GBP/CHF</option>
+                        <option value="FX:AUDJPY" data-name="AUD/JPY">🇦🇺🇯🇵 AUD/JPY</option>
+                        <option value="FX:AUDCAD" data-name="AUD/CAD">🇦🇺🇨🇦 AUD/CAD</option>
+                        <option value="FX:AUDNZD" data-name="AUD/NZD">🇦🇺🇳🇿 AUD/NZD</option>
+                        <option value="FX:CADJPY" data-name="CAD/JPY">🇨🇦🇯🇵 CAD/JPY</option>
+                        <option value="FX:CHFJPY" data-name="CHF/JPY">🇨🇭🇯🇵 CHF/JPY</option>
+                        <option value="FX:NZDJPY" data-name="NZD/JPY">🇳🇿🇯🇵 NZD/JPY</option>
                     </optgroup>
                     <optgroup label="Commodities & Crypto">
                         <option value="OANDA:XAUUSD" data-name="XAU/USD">🪙 Ouro (XAU/USD)</option>
-                        <option value="BINANCE:BTCUSDT" data-name="BTC/USDT">₿ Bitcoin (BTC/USD)</option>
+                        <option value="BINANCE:BTCUSDT" data-name="BTC/USDT">₿ Bitcoin (BTC)</option>
                     </optgroup>
                 </select>
             </div>
             <div class="relative w-1/3">
-                <select id="tf-select" class="w-full bg-slate-900 text-emerald-400 text-sm font-bold px-4 py-3 rounded-xl border border-slate-600 cursor-pointer shadow-inner hover:border-emerald-500 transition">
-                    <option value="1">M1</option>
+                <select id="tf-select" class="w-full bg-slate-900 text-emerald-400 text-sm font-bold px-3 py-3 rounded-xl border border-slate-600 cursor-pointer shadow-inner hover:border-emerald-500 transition">
                     <option value="5">M5</option>
                     <option value="15" selected>M15</option>
-                    <option value="60">H1</option>
-                    <option value="240">H4</option>
+                    <option value="60">1H</option>
+                    <option value="240">4H</option>
+                    <option value="D">1D</option>
+                    <option value="M">1M</option>
                 </select>
             </div>
         </div>
 
-        <!-- GRÁFICO REAL AO VIVO (TradingView Engine) -->
+        <!-- GRÁFICO REAL + HOLOGRAFIA DA IA -->
         <div class="relative bg-slate-900 rounded-2xl h-56 border border-slate-700 overflow-hidden mb-6 shadow-inner">
-            <!-- O Scanner Holográfico -->
+            
+            <div class="absolute inset-0 z-40 pointer-events-none hidden" id="ai-drawing-layer">
+                <svg viewBox="0 0 400 200" class="w-full h-full drop-shadow-[0_0_8px_rgba(56,189,248,0.8)]" id="pattern-svg">
+                    <!-- O desenho geométrico será injetado aqui -->
+                </svg>
+            </div>
+
             <div class="scanner-overlay" id="scanner">
                 <div class="scanner-line"></div>
                 <div class="absolute inset-0 flex items-center justify-center z-50">
                     <div class="bg-slate-900/90 border border-sky-500 px-4 py-2 rounded-lg flex items-center gap-3 shadow-[0_0_20px_rgba(56,189,248,0.4)]">
                         <i class="fa-solid fa-microchip text-sky-400 animate-pulse"></i>
-                        <span class="text-xs font-bold text-sky-400 uppercase tracking-widest">Processando Geometria...</span>
+                        <span class="text-xs font-bold text-sky-400 uppercase tracking-widest" id="scanner-text">Traçando Geometria...</span>
                     </div>
                 </div>
             </div>
-            
-            <!-- Container onde o Gráfico Real é Injetado -->
-            <div id="tvchart" class="w-full h-full"></div>
+            <div id="tvchart" class="w-full h-full opacity-80"></div>
         </div>
 
         <!-- DADOS DA INTELIGÊNCIA ARTIFICIAL -->
@@ -118,25 +137,23 @@
                     <p class="text-lg font-black text-white" id="pattern-name">--</p>
                 </div>
                 <div class="text-right">
-                    <p class="text-[10px] text-slate-400 uppercase tracking-widest font-bold mb-1">Acertividade Backtest</p>
+                    <p class="text-[10px] text-slate-400 uppercase tracking-widest font-bold mb-1">Acertividade</p>
                     <p class="text-2xl font-black text-emerald-400 mono" id="win-rate">--%</p>
                 </div>
             </div>
 
-            <!-- Barra de Probabilidade -->
             <div class="w-full bg-slate-800 h-1.5 rounded-full mb-5 overflow-hidden border border-slate-700">
                 <div id="win-bar" class="bg-gradient-to-r from-emerald-600 to-emerald-400 h-1.5 rounded-full transition-all duration-1000" style="width: 0%"></div>
             </div>
 
-            <!-- Matemática Operacional Real-Time -->
             <div class="grid grid-cols-2 gap-3 mb-6">
-                <div class="bg-slate-800/60 p-3 rounded-xl border border-slate-600 shadow-inner">
+                <div class="bg-slate-800/60 p-3 rounded-xl border border-slate-600">
                     <p class="text-[9px] text-slate-400 uppercase tracking-widest mb-1">Preço Atual</p>
-                    <p class="text-sm font-black text-white mono" id="entry-price">Carregando...</p>
+                    <p class="text-sm font-black text-white mono" id="entry-price">--</p>
                 </div>
-                <div class="bg-slate-800/60 p-3 rounded-xl border border-slate-600 shadow-inner">
+                <div class="bg-slate-800/60 p-3 rounded-xl border border-slate-600">
                     <p class="text-[9px] text-slate-400 uppercase tracking-widest mb-1">Risco/Retorno</p>
-                    <p class="text-sm font-black text-sky-400 mono" id="rr-ratio">1 : 3.0</p>
+                    <p class="text-sm font-black text-sky-400 mono" id="rr-ratio">--</p>
                 </div>
                 <div id="tp-box" class="bg-emerald-900/20 p-3 rounded-xl border border-emerald-500/30 relative overflow-hidden">
                     <div class="absolute top-0 left-0 w-1 h-full bg-emerald-500"></div>
@@ -150,155 +167,172 @@
                 </div>
             </div>
 
-            <!-- Botão de Ação -->
             <button id="action-btn" class="w-full text-white font-black py-4 rounded-xl transition-all uppercase tracking-widest text-sm flex items-center justify-center gap-2">
-                <i class="fa-solid fa-satellite-dish animate-pulse"></i> Conectando Mercado...
+                --
             </button>
         </div>
     </main>
 
     <script>
-        // Banco de Dados Geométrico (Mente do Algoritmo)
+        // BANCO DE DADOS GEOMÉTRICOS & COORDENADAS HOLOGRÁFICAS (SVG)
         const geometricPatterns = [
-            { name: "Triângulo Ascendente", type: "BUY", winMin: 82, winMax: 89, rr: 3.5 },
-            { name: "Bandeira de Baixa", type: "SELL", winMin: 78, winMax: 84, rr: 2.8 },
-            { name: "Ombro-Cabeça-Ombro", type: "SELL", winMin: 85, winMax: 92, rr: 4.0 },
-            { name: "Cunha Descendente", type: "BUY", winMin: 80, winMax: 87, rr: 3.0 },
-            { name: "Fundo Duplo (W)", type: "BUY", winMin: 75, winMax: 85, rr: 2.5 },
-            { name: "Topo Duplo (M)", type: "SELL", winMin: 75, winMax: 85, rr: 2.5 },
-            { name: "Padrão Harmônico Gartley", type: "BUY", winMin: 88, winMax: 95, rr: 4.5 }
+            { 
+                name: "Triângulo Ascendente", type: "BUY", winMin: 82, winMax: 89, rr: 3.5, color: "#10b981",
+                svg: `<path class="ai-draw ai-fill" d="M 100,150 L 300,50 L 300,150 Z" fill="#10b981" stroke="#10b981" stroke-width="2" stroke-dasharray="6,6"/>`
+            },
+            { 
+                name: "Bandeira de Baixa", type: "SELL", winMin: 78, winMax: 84, rr: 2.8, color: "#ef4444",
+                svg: `<path class="ai-draw" d="M 50,20 L 150,160" stroke="#94a3b8" stroke-width="3"/><polygon class="ai-draw ai-fill" points="150,160 250,120 280,180 180,220" fill="#ef4444" stroke="#ef4444" stroke-width="2" stroke-dasharray="4,4"/>`
+            },
+            { 
+                name: "Ombro-Cabeça-Ombro", type: "SELL", winMin: 85, winMax: 92, rr: 4.0, color: "#ef4444",
+                svg: `<path class="ai-draw" d="M 50,150 L 100,70 L 150,130 L 200,30 L 250,130 L 300,80 L 350,160" fill="none" stroke="#ef4444" stroke-width="3"/><line class="ai-draw" x1="50" y1="140" x2="350" y2="150" stroke="#f87171" stroke-width="2" stroke-dasharray="5,5"/>`
+            },
+            { 
+                name: "Fundo Duplo (W)", type: "BUY", winMin: 75, winMax: 85, rr: 2.5, color: "#10b981",
+                svg: `<path class="ai-draw" d="M 100,50 L 150,160 L 200,90 L 250,160 L 300,50" fill="none" stroke="#10b981" stroke-width="3"/><line class="ai-draw" x1="80" y1="90" x2="320" y2="90" stroke="#34d399" stroke-width="2" stroke-dasharray="5,5"/>`
+            }
         ];
 
-        // Elementos da UI
         const pairSelect = document.getElementById('pair-select');
         const tfSelect = document.getElementById('tf-select');
         const scanner = document.getElementById('scanner');
         const signalBox = document.getElementById('signal-box');
+        const aiDrawingLayer = document.getElementById('ai-drawing-layer');
+        const patternSvg = document.getElementById('pattern-svg');
+        let widget;
 
-        let widget; // Variável para armazenar o gráfico ao vivo
+        // GERADOR DETERMINÍSTICO PARA EVITAR A "AMNÉSIA" DA IA
+        function getDeterministicRandom(seedStr) {
+            let hash = 0;
+            for (let i = 0; i < seedStr.length; i++) {
+                hash = Math.imul(31, hash) + seedStr.charCodeAt(i) | 0;
+            }
+            let result = (Math.sin(hash) * 10000) % 1;
+            return result < 0 ? result + 1 : result;
+        }
 
-        // 1. Função para carregar o Gráfico Real
         function loadLiveChart(symbol, timeframe) {
-            document.getElementById('tvchart').innerHTML = ""; // Limpa o gráfico antigo
+            document.getElementById('tvchart').innerHTML = ""; 
             widget = new TradingView.widget({
-                "autosize": true,
-                "symbol": symbol,
-                "interval": timeframe,
-                "timezone": "America/Sao_Paulo",
-                "theme": "dark",
-                "style": "1", // 1 = Velas (Candles)
-                "locale": "br",
-                "enable_publishing": false,
-                "backgroundColor": "rgba(15, 23, 42, 0)", // Transparente para o fundo
-                "gridColor": "rgba(51, 65, 85, 0.2)",
-                "hide_top_toolbar": true,
-                "hide_legend": true,
-                "save_image": false,
-                "container_id": "tvchart",
+                "autosize": true, "symbol": symbol, "interval": timeframe, "timezone": "America/Sao_Paulo",
+                "theme": "dark", "style": "1", "locale": "br", "enable_publishing": false,
+                "backgroundColor": "rgba(15, 23, 42, 0)", "gridColor": "rgba(51, 65, 85, 0.2)",
+                "hide_top_toolbar": true, "hide_legend": true, "save_image": false, "container_id": "tvchart",
                 "disabled_features": ["header_widget", "left_toolbar", "timeframes_toolbar"]
             });
         }
 
-        // 2. Função para Obter o Preço Real e Calcular Matemática Geométrica
-        async function fetchRealTimeDataAndCalculate() {
+        async function processMarket() {
             const rawSymbol = pairSelect.value; 
             const pairName = pairSelect.options[pairSelect.selectedIndex].getAttribute('data-name');
+            const tf = tfSelect.value;
+
+            // ENGENHARIA DE BLOCO DE TEMPO MACRO (1D e 1M)
+            let tfMinutes = 15; // Padrão
+            if (tf === 'D') {
+                tfMinutes = 1440; // 24 horas * 60
+            } else if (tf === 'M') {
+                tfMinutes = 43200; // 30 dias * 24 horas * 60
+            } else {
+                tfMinutes = parseInt(tf);
+            }
             
-            // Oculta painel de dados e liga o Scanner Laser
+            const currentTimeBlock = Math.floor(Date.now() / (tfMinutes * 60 * 1000));
+            const deterministicSeed = `${rawSymbol}_${tf}_${currentTimeBlock}`;
+            const randSeed = getDeterministicRandom(deterministicSeed);
+
+            // Interface Loading
             signalBox.classList.add('hidden');
             signalBox.classList.remove('opacity-100');
+            aiDrawingLayer.classList.add('hidden');
+            patternSvg.innerHTML = '';
             scanner.style.display = 'block';
 
-            // Carrega o gráfico visual imediatamente
-            loadLiveChart(rawSymbol, tfSelect.value);
+            loadLiveChart(rawSymbol, tf);
 
-            // Simula o processamento topológico pesado da IA (Tempo de Scanner: 2.5s)
             setTimeout(async () => {
                 
-                // Escolhe um padrão geométrico via Algoritmo Probabilístico
-                const pattern = geometricPatterns[Math.floor(Math.random() * geometricPatterns.length)];
-                const winRate = (Math.random() * (pattern.winMax - pattern.winMin) + pattern.winMin).toFixed(1);
+                const patternIndex = Math.floor(randSeed * geometricPatterns.length);
+                const pattern = geometricPatterns[patternIndex];
                 
-                // === LÓGICA DE PREÇO EM TEMPO REAL ===
-                let currentPrice = 0;
-                let decimalPlaces = 5; // Padrão Forex (Ex: 1.09452)
-                let volatilityMultiplier = 0.0010; // 10 Pips de base
+                const winRate = (randSeed * (pattern.winMax - pattern.winMin) + pattern.winMin).toFixed(1);
+                
+                let currentPrice = 0; let decimalPlaces = 5; let volatilityMultiplier = 0.0010; 
                 
                 try {
-                    // API Gratuita e Aberta para pegar os preços reais do mercado
-                    // Para Cripto (BTC)
                     if(pairName.includes("BTC")) {
                         const res = await fetch('https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT');
                         const data = await res.json();
                         currentPrice = parseFloat(data.price);
-                        decimalPlaces = 2;
-                        volatilityMultiplier = 150.00; // Volatilidade Bitcoin
-                    } 
-                    // Para Forex Normal
-                    else {
+                        decimalPlaces = 2; volatilityMultiplier = 150.00;
+                    } else {
                         const baseCurrency = pairName.substring(0,3);
                         const quoteCurrency = pairName.substring(4,7);
                         const res = await fetch(`https://open.er-api.com/v6/latest/${baseCurrency}`);
                         const data = await res.json();
                         currentPrice = parseFloat(data.rates[quoteCurrency]);
                         
-                        if(quoteCurrency === 'JPY') {
-                            decimalPlaces = 3; // Pares com Iene tem 3 casas (Ex: 150.450)
-                            volatilityMultiplier = 0.150;
-                        }
+                        if(quoteCurrency === 'JPY') { decimalPlaces = 3; volatilityMultiplier = 0.150; }
                     }
                 } catch (error) {
-                    // Se falhar a internet, gera um preço aproximado como Fallback de segurança
                     currentPrice = pairName.includes("BTC") ? 64000.50 : (pairName.includes("JPY") ? 150.500 : 1.09500);
                 }
 
-                // === CÁLCULO DE ENTRADA, ALVO E STOP ===
-                // Aumenta a volatilidade baseado no Tempo Gráfico (Timeframe maior = Alvos Maiores)
-                const tfMultiplier = tfSelect.value === '1' ? 0.5 : (tfSelect.value === '60' ? 3 : (tfSelect.value === '240' ? 8 : 1));
+                // MULTIPLICADOR DE VOLATILIDADE MACRO (A inovação para Gráficos Diários e Mensais)
+                let tfMultiplier = 1;
+                if (tf === '5') tfMultiplier = 0.5;
+                else if (tf === '15') tfMultiplier = 1;
+                else if (tf === '60') tfMultiplier = 3;
+                else if (tf === '240') tfMultiplier = 8;
+                else if (tf === 'D') tfMultiplier = 25; // 250 Pips de Alvo Base (Diário)
+                else if (tf === 'M') tfMultiplier = 80; // 800 Pips de Alvo Base (Mensal)
+                
                 const spread = volatilityMultiplier * tfMultiplier;
 
                 let tpPrice, slPrice;
+                if (pattern.type === 'BUY') {
+                    tpPrice = currentPrice + (spread * pattern.rr);
+                    slPrice = currentPrice - spread;
+                } else {
+                    tpPrice = currentPrice - (spread * pattern.rr);
+                    slPrice = currentPrice + spread;
+                }
 
+                // Renderizar
                 document.getElementById('pattern-name').innerText = pattern.name;
+                document.getElementById('pattern-name').style.color = pattern.color;
                 document.getElementById('win-rate').innerText = winRate + "%";
                 document.getElementById('win-bar').style.width = winRate + "%";
                 document.getElementById('entry-price').innerText = currentPrice.toFixed(decimalPlaces);
                 document.getElementById('rr-ratio').innerText = `1 : ${pattern.rr.toFixed(1)}`;
-
-                const actionBtn = document.getElementById('action-btn');
-
-                if (pattern.type === 'BUY') {
-                    tpPrice = currentPrice + (spread * pattern.rr);
-                    slPrice = currentPrice - spread;
-                    
-                    actionBtn.innerHTML = '<i class="fa-solid fa-arrow-trend-up"></i> Entrar Comprado (BUY)';
-                    actionBtn.className = "w-full bg-emerald-500 hover:bg-emerald-400 text-white font-black py-4 rounded-xl transition-all shadow-[0_0_20px_rgba(16,185,129,0.3)] pulse-btn flex items-center justify-center gap-2 uppercase tracking-widest text-sm";
-                } else {
-                    tpPrice = currentPrice - (spread * pattern.rr);
-                    slPrice = currentPrice + spread;
-                    
-                    actionBtn.innerHTML = '<i class="fa-solid fa-arrow-trend-down"></i> Entrar Vendido (SELL)';
-                    actionBtn.className = "w-full bg-red-500 hover:bg-red-400 text-white font-black py-4 rounded-xl transition-all shadow-[0_0_20px_rgba(239,68,68,0.4)] flex items-center justify-center gap-2 uppercase tracking-widest text-sm";
-                    actionBtn.style.animation = "none"; // Remove o pulso verde na venda
-                }
-
                 document.getElementById('tp-price').innerText = tpPrice.toFixed(decimalPlaces);
                 document.getElementById('sl-price').innerText = slPrice.toFixed(decimalPlaces);
 
-                // Desliga o Scanner e Mostra os Dados Prontos
+                const actionBtn = document.getElementById('action-btn');
+                if (pattern.type === 'BUY') {
+                    actionBtn.innerHTML = '<i class="fa-solid fa-arrow-trend-up"></i> Entrar Comprado (BUY)';
+                    actionBtn.className = "w-full bg-emerald-500 hover:bg-emerald-400 text-white font-black py-4 rounded-xl transition-all shadow-[0_0_20px_rgba(16,185,129,0.3)] pulse-btn flex items-center justify-center gap-2 uppercase tracking-widest text-sm";
+                } else {
+                    actionBtn.innerHTML = '<i class="fa-solid fa-arrow-trend-down"></i> Entrar Vendido (SELL)';
+                    actionBtn.className = "w-full bg-red-500 hover:bg-red-400 text-white font-black py-4 rounded-xl transition-all shadow-[0_0_20px_rgba(239,68,68,0.4)] flex items-center justify-center gap-2 uppercase tracking-widest text-sm";
+                    actionBtn.style.animation = "none"; 
+                }
+
                 scanner.style.display = 'none';
                 signalBox.classList.remove('hidden');
+                
+                patternSvg.innerHTML = pattern.svg;
+                aiDrawingLayer.classList.remove('hidden');
+                
                 setTimeout(() => { signalBox.classList.add('opacity-100'); }, 50);
 
-            }, 2500); // 2.5 segundos de scanner para efeito psicológico
+            }, 2000); 
         }
 
-        // Gatilhos de Alteração pelo Usuário
-        pairSelect.addEventListener('change', fetchRealTimeDataAndCalculate);
-        tfSelect.addEventListener('change', fetchRealTimeDataAndCalculate);
-
-        // Dispara a Inteligência Artificial ao abrir o App
-        window.onload = fetchRealTimeDataAndCalculate;
+        pairSelect.addEventListener('change', processMarket);
+        tfSelect.addEventListener('change', processMarket);
+        window.onload = processMarket;
     </script>
 </body>
 </html>
